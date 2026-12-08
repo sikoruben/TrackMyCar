@@ -28,7 +28,8 @@ public partial class MainViewModel : ObservableObject
         ICarService carService,
         IFuelEntryService fuelEntryService,
         IServiceEntryService serviceEntryService,
-        IDashboardService dashboardService)
+        IDashboardService dashboardService,
+        IStatisticsService statisticsService)
     {
         DashboardViewModel =
             new DashboardViewModel(dashboardService);
@@ -43,7 +44,7 @@ public partial class MainViewModel : ObservableObject
             new ServicesViewModel(serviceEntryService);
 
         StatisticsViewModel =
-            new StatisticsViewModel();
+            new StatisticsViewModel(statisticsService);
 
         SettingsViewModel =
             new SettingsViewModel();
@@ -62,6 +63,9 @@ public partial class MainViewModel : ObservableObject
             CarsViewModel.Cars);
 
         await DashboardViewModel.LoadAsync();
+
+        await StatisticsViewModel.InitializeAsync(
+            CarsViewModel.Cars);
     }
 
     [RelayCommand]
@@ -97,8 +101,11 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ShowStatistics()
+    private async Task ShowStatisticsAsync()
     {
+        await StatisticsViewModel.InitializeAsync(
+            CarsViewModel.Cars);
+
         CurrentViewModel = StatisticsViewModel;
     }
 
