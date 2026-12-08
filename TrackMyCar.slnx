@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="TrackMyCar.App/TrackMyCar.App.csproj" />
   <Project Path="TrackMyCar.Core/TrackMyCar.Core.csproj" />
+  <Project Path="TrackMyCar.Data/TrackMyCar.Data.csproj" />
 </Solution>

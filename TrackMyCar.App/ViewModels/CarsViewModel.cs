@@ -1,15 +1,14 @@
-using System;
 using System.Collections.ObjectModel;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TrackMyCar.Core.Interfaces;
 using TrackMyCar.Core.Models;
 
 namespace TrackMyCar.App.ViewModels;
 
 public partial class CarsViewModel : ObservableObject
 {
-    private int _nextId = 1;
+    private readonly ICarService _carService;
 
     public ObservableCollection<Car> Cars { get; } = [];
 
@@ -40,11 +39,47 @@ public partial class CarsViewModel : ObservableObject
     [ObservableProperty]
     private bool isEditing;
 
+    [ObservableProperty]
+    private bool isBusy;
+
     public string FormTitle =>
         IsEditing ? "Edit vehicle" : "Add vehicle";
 
     public string SaveButtonText =>
         IsEditing ? "Save changes" : "Add vehicle";
+
+    public CarsViewModel(ICarService carService)
+    {
+        _carService = carService;
+    }
+
+    public async Task LoadAsync()
+    {
+        IsBusy = true;
+        ClearMessages();
+
+        try
+        {
+            IReadOnlyList<Car> storedCars =
+                await _carService.GetAllAsync();
+
+            Cars.Clear();
+
+            foreach (Car car in storedCars)
+            {
+                Cars.Add(car);
+            }
+        }
+        catch (Exception exception)
+        {
+            ErrorMessage =
+                $"Vehicles could not be loaded: {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     partial void OnSelectedCarChanged(Car? value)
     {
@@ -59,8 +94,7 @@ public partial class CarsViewModel : ObservableObject
         ProductionYear = value.ProductionYear.ToString();
         CurrentMileage = value.CurrentMileage.ToString();
 
-        ErrorMessage = string.Empty;
-        StatusMessage = string.Empty;
+        ClearMessages();
         IsEditing = true;
     }
 
@@ -71,8 +105,13 @@ public partial class CarsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SaveCar()
+    private async Task SaveCarAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         ClearMessages();
 
         if (!TryValidateForm(
@@ -87,49 +126,81 @@ public partial class CarsViewModel : ObservableObject
         string normalizedLicensePlate =
             LicensePlate.Trim().ToUpperInvariant();
 
-        if (HasDuplicateLicensePlate(normalizedLicensePlate))
+        IsBusy = true;
+
+        try
+        {
+            int? excludedCarId =
+                IsEditing ? SelectedCar?.Id : null;
+
+            bool licensePlateExists =
+                await _carService.LicensePlateExistsAsync(
+                    normalizedLicensePlate,
+                    excludedCarId);
+
+            if (licensePlateExists)
+            {
+                ErrorMessage =
+                    "A vehicle with this license plate already exists.";
+
+                return;
+            }
+
+            if (IsEditing && SelectedCar is not null)
+            {
+                await UpdateExistingCarAsync(
+                    normalizedBrand,
+                    normalizedModel,
+                    normalizedLicensePlate,
+                    parsedProductionYear,
+                    parsedCurrentMileage);
+
+                ClearForm();
+                StatusMessage = "Vehicle updated successfully.";
+            }
+            else
+            {
+                await AddNewCarAsync(
+                    normalizedBrand,
+                    normalizedModel,
+                    normalizedLicensePlate,
+                    parsedProductionYear,
+                    parsedCurrentMileage);
+
+                ClearForm();
+                StatusMessage = "Vehicle added successfully.";
+            }
+        }
+        catch (Exception exception)
         {
             ErrorMessage =
-                "A vehicle with this license plate already exists.";
-
-            return;
+                $"The vehicle could not be saved: {exception.Message}";
         }
-
-        if (IsEditing && SelectedCar is not null)
+        finally
         {
-            UpdateExistingCar(
-                normalizedBrand,
-                normalizedModel,
-                normalizedLicensePlate,
-                parsedProductionYear,
-                parsedCurrentMileage);
-
-            ClearForm();
-            StatusMessage = "Vehicle updated successfully.";
-        }
-        else
-        {
-            AddNewCar(
-                normalizedBrand,
-                normalizedModel,
-                normalizedLicensePlate,
-                parsedProductionYear,
-                parsedCurrentMileage);
-
-            ClearForm();
-            StatusMessage = "Vehicle added successfully.";
+            IsBusy = false;
         }
     }
 
     [RelayCommand]
     private void CreateNewCar()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         ClearForm();
     }
 
     [RelayCommand]
-    private void DeleteSelectedCar()
+    private async Task DeleteSelectedCarAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         ClearMessages();
 
         if (SelectedCar is null)
@@ -138,16 +209,33 @@ public partial class CarsViewModel : ObservableObject
             return;
         }
 
-        string deletedVehicleName = SelectedCar.DisplayName;
+        Car carToDelete = SelectedCar;
+        string deletedVehicleName = carToDelete.DisplayName;
 
-        Cars.Remove(SelectedCar);
-        ClearForm();
+        IsBusy = true;
 
-        StatusMessage =
-            $"{deletedVehicleName} was deleted successfully.";
+        try
+        {
+            await _carService.DeleteAsync(carToDelete.Id);
+
+            Cars.Remove(carToDelete);
+            ClearForm();
+
+            StatusMessage =
+                $"{deletedVehicleName} was deleted successfully.";
+        }
+        catch (Exception exception)
+        {
+            ErrorMessage =
+                $"The vehicle could not be deleted: {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
-    private void AddNewCar(
+    private async Task AddNewCarAsync(
         string normalizedBrand,
         string normalizedModel,
         string normalizedLicensePlate,
@@ -156,7 +244,6 @@ public partial class CarsViewModel : ObservableObject
     {
         var car = new Car
         {
-            Id = _nextId++,
             Brand = normalizedBrand,
             Model = normalizedModel,
             LicensePlate = normalizedLicensePlate,
@@ -164,10 +251,12 @@ public partial class CarsViewModel : ObservableObject
             CurrentMileage = parsedCurrentMileage
         };
 
-        Cars.Add(car);
+        Car storedCar = await _carService.AddAsync(car);
+
+        Cars.Add(storedCar);
     }
 
-    private void UpdateExistingCar(
+    private async Task UpdateExistingCarAsync(
         string normalizedBrand,
         string normalizedModel,
         string normalizedLicensePlate,
@@ -183,8 +272,8 @@ public partial class CarsViewModel : ObservableObject
 
         if (selectedIndex < 0)
         {
-            ErrorMessage = "The selected vehicle could not be found.";
-            return;
+            throw new InvalidOperationException(
+                "The selected vehicle could not be found.");
         }
 
         var updatedCar = new Car
@@ -198,6 +287,8 @@ public partial class CarsViewModel : ObservableObject
             FuelEntries = SelectedCar.FuelEntries,
             ServiceEntries = SelectedCar.ServiceEntries
         };
+
+        await _carService.UpdateAsync(updatedCar);
 
         Cars[selectedIndex] = updatedCar;
     }
@@ -227,9 +318,13 @@ public partial class CarsViewModel : ObservableObject
             return false;
         }
 
-        if (!int.TryParse(ProductionYear, out parsedProductionYear))
+        if (!int.TryParse(
+                ProductionYear,
+                out parsedProductionYear))
         {
-            ErrorMessage = "Production year must be a whole number.";
+            ErrorMessage =
+                "Production year must be a whole number.";
+
             return false;
         }
 
@@ -244,30 +339,25 @@ public partial class CarsViewModel : ObservableObject
             return false;
         }
 
-        if (!int.TryParse(CurrentMileage, out parsedCurrentMileage))
+        if (!int.TryParse(
+                CurrentMileage,
+                out parsedCurrentMileage))
         {
-            ErrorMessage = "Current mileage must be a whole number.";
+            ErrorMessage =
+                "Current mileage must be a whole number.";
+
             return false;
         }
 
         if (parsedCurrentMileage < 0)
         {
-            ErrorMessage = "Current mileage cannot be negative.";
+            ErrorMessage =
+                "Current mileage cannot be negative.";
+
             return false;
         }
 
         return true;
-    }
-
-    private bool HasDuplicateLicensePlate(
-        string normalizedLicensePlate)
-    {
-        return Cars.Any(car =>
-            car.Id != SelectedCar?.Id &&
-            string.Equals(
-                car.LicensePlate,
-                normalizedLicensePlate,
-                StringComparison.OrdinalIgnoreCase));
     }
 
     private void ClearForm()
@@ -280,8 +370,7 @@ public partial class CarsViewModel : ObservableObject
         ProductionYear = string.Empty;
         CurrentMileage = string.Empty;
 
-        ErrorMessage = string.Empty;
-        StatusMessage = string.Empty;
+        ClearMessages();
         IsEditing = false;
     }
 

@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TrackMyCar.Core\TrackMyCar.Core.csproj" />
+    <ProjectReference Include="..\TrackMyCar.Data\TrackMyCar.Data.csproj" />
   </ItemGroup>
 
 </Project>

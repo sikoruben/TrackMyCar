@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TrackMyCar.Core.Interfaces;
 
 namespace TrackMyCar.App.ViewModels;
 
@@ -23,10 +24,10 @@ public partial class MainViewModel : ObservableObject
 
     public SettingsViewModel SettingsViewModel { get; }
 
-    public MainViewModel()
+    public MainViewModel(ICarService carService)
     {
         DashboardViewModel = new DashboardViewModel();
-        CarsViewModel = new CarsViewModel();
+        CarsViewModel = new CarsViewModel(carService);
         FuelViewModel = new FuelViewModel();
         ServicesViewModel = new ServicesViewModel();
         StatisticsViewModel = new StatisticsViewModel();
