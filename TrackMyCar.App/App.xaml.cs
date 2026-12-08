@@ -56,11 +56,15 @@ public partial class App : Application
             IServiceEntryService serviceEntryService =
                 new ServiceEntryService(options);
 
+            IDashboardService dashboardService =
+                new DashboardService(options);
+
             var mainViewModel =
                 new MainViewModel(
                     carService,
                     fuelEntryService,
-                    serviceEntryService);
+                    serviceEntryService,
+                    dashboardService);
 
             await mainViewModel.InitializeAsync();
 

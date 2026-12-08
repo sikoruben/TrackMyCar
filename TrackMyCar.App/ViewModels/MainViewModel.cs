@@ -27,10 +27,11 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel(
         ICarService carService,
         IFuelEntryService fuelEntryService,
-        IServiceEntryService serviceEntryService)
+        IServiceEntryService serviceEntryService,
+        IDashboardService dashboardService)
     {
         DashboardViewModel =
-            new DashboardViewModel();
+            new DashboardViewModel(dashboardService);
 
         CarsViewModel =
             new CarsViewModel(carService);
@@ -59,11 +60,15 @@ public partial class MainViewModel : ObservableObject
 
         await ServicesViewModel.InitializeAsync(
             CarsViewModel.Cars);
+
+        await DashboardViewModel.LoadAsync();
     }
 
     [RelayCommand]
-    private void ShowDashboard()
+    private async Task ShowDashboardAsync()
     {
+        await DashboardViewModel.LoadAsync();
+
         CurrentViewModel = DashboardViewModel;
     }
 
