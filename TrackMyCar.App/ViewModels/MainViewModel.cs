@@ -24,16 +24,37 @@ public partial class MainViewModel : ObservableObject
 
     public SettingsViewModel SettingsViewModel { get; }
 
-    public MainViewModel(ICarService carService)
+    public MainViewModel(
+        ICarService carService,
+        IFuelEntryService fuelEntryService)
     {
-        DashboardViewModel = new DashboardViewModel();
-        CarsViewModel = new CarsViewModel(carService);
-        FuelViewModel = new FuelViewModel();
-        ServicesViewModel = new ServicesViewModel();
-        StatisticsViewModel = new StatisticsViewModel();
-        SettingsViewModel = new SettingsViewModel();
+        DashboardViewModel =
+            new DashboardViewModel();
+
+        CarsViewModel =
+            new CarsViewModel(carService);
+
+        FuelViewModel =
+            new FuelViewModel(fuelEntryService);
+
+        ServicesViewModel =
+            new ServicesViewModel();
+
+        StatisticsViewModel =
+            new StatisticsViewModel();
+
+        SettingsViewModel =
+            new SettingsViewModel();
 
         currentViewModel = DashboardViewModel;
+    }
+
+    public async Task InitializeAsync()
+    {
+        await CarsViewModel.LoadAsync();
+
+        await FuelViewModel.InitializeAsync(
+            CarsViewModel.Cars);
     }
 
     [RelayCommand]
@@ -49,8 +70,11 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ShowFuel()
+    private async Task ShowFuelAsync()
     {
+        await FuelViewModel.InitializeAsync(
+            CarsViewModel.Cars);
+
         CurrentViewModel = FuelViewModel;
     }
 

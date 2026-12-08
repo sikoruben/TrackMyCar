@@ -17,20 +17,24 @@ public partial class App : Application
 
         try
         {
-            string applicationDataDirectory = Path.Combine(
-                Environment.GetFolderPath(
-                    Environment.SpecialFolder.LocalApplicationData),
-                "TrackMyCar");
+            string applicationDataDirectory =
+                Path.Combine(
+                    Environment.GetFolderPath(
+                        Environment.SpecialFolder
+                            .LocalApplicationData),
+                    "TrackMyCar");
 
             Directory.CreateDirectory(
                 applicationDataDirectory);
 
-            string databasePath = Path.Combine(
-                applicationDataDirectory,
-                "trackmycar.db");
+            string databasePath =
+                Path.Combine(
+                    applicationDataDirectory,
+                    "trackmycar.db");
 
             var options =
-                new DbContextOptionsBuilder<TrackMyCarDbContext>()
+                new DbContextOptionsBuilder
+                    <TrackMyCarDbContext>()
                     .UseSqlite(
                         $"Data Source={databasePath}")
                     .Options;
@@ -39,28 +43,37 @@ public partial class App : Application
                 var context =
                     new TrackMyCarDbContext(options))
             {
-                await context.Database.EnsureCreatedAsync();
+                await context.Database
+                    .EnsureCreatedAsync();
             }
 
             ICarService carService =
                 new CarService(options);
 
-            var mainViewModel =
-                new MainViewModel(carService);
+            IFuelEntryService fuelEntryService =
+                new FuelEntryService(options);
 
-            await mainViewModel.CarsViewModel.LoadAsync();
+            var mainViewModel =
+                new MainViewModel(
+                    carService,
+                    fuelEntryService);
+
+            await mainViewModel.InitializeAsync();
 
             var mainWindow =
                 new MainWindow(mainViewModel);
 
             MainWindow = mainWindow;
+
             mainWindow.Show();
         }
         catch (Exception exception)
         {
             MessageBox.Show(
-                $"The application could not start.{Environment.NewLine}" +
-                $"{Environment.NewLine}{exception.Message}",
+                $"The application could not start." +
+                $"{Environment.NewLine}" +
+                $"{Environment.NewLine}" +
+                $"{exception.Message}",
                 "TrackMyCar startup error",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
