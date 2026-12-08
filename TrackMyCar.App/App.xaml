@@ -8,28 +8,29 @@
     <Application.Resources>
 
         <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}">
-            <views:DashboardView/>
+            <views:DashboardView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type viewModels:CarsViewModel}">
-            <views:CarsView/>
+            <views:CarsView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type viewModels:FuelViewModel}">
-            <views:FuelView/>
+            <views:FuelView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type viewModels:ServicesViewModel}">
-            <views:ServicesView/>
+            <views:ServicesView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type viewModels:StatisticsViewModel}">
-            <views:StatisticsView/>
+            <views:StatisticsView />
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type viewModels:SettingsViewModel}">
-            <views:SettingsView/>
+            <views:SettingsView />
         </DataTemplate>
 
     </Application.Resources>
+
 </Application>
