@@ -20,8 +20,7 @@ public partial class App : Application
             string applicationDataDirectory =
                 Path.Combine(
                     Environment.GetFolderPath(
-                        Environment.SpecialFolder
-                            .LocalApplicationData),
+                        Environment.SpecialFolder.LocalApplicationData),
                     "TrackMyCar");
 
             Directory.CreateDirectory(
@@ -32,35 +31,41 @@ public partial class App : Application
                     applicationDataDirectory,
                     "trackmycar.db");
 
-            var options =
-                new DbContextOptionsBuilder
-                    <TrackMyCarDbContext>()
+            string settingsPath =
+                Path.Combine(
+                    applicationDataDirectory,
+                    "settings.json");
+
+            var databaseOptions =
+                new DbContextOptionsBuilder<TrackMyCarDbContext>()
                     .UseSqlite(
                         $"Data Source={databasePath}")
                     .Options;
 
             await using (
                 var context =
-                    new TrackMyCarDbContext(options))
+                    new TrackMyCarDbContext(databaseOptions))
             {
-                await context.Database
-                    .EnsureCreatedAsync();
+                await context.Database.EnsureCreatedAsync();
             }
 
             ICarService carService =
-                new CarService(options);
+                new CarService(databaseOptions);
 
             IFuelEntryService fuelEntryService =
-                new FuelEntryService(options);
+                new FuelEntryService(databaseOptions);
 
             IServiceEntryService serviceEntryService =
-                new ServiceEntryService(options);
+                new ServiceEntryService(databaseOptions);
 
             IDashboardService dashboardService =
-                new DashboardService(options);
+                new DashboardService(databaseOptions);
 
             IStatisticsService statisticsService =
-                new StatisticsService(options);
+                new StatisticsService(databaseOptions);
+
+            ISettingsService settingsService =
+                new SettingsService(settingsPath);
 
             var mainViewModel =
                 new MainViewModel(
@@ -68,7 +73,8 @@ public partial class App : Application
                     fuelEntryService,
                     serviceEntryService,
                     dashboardService,
-                    statisticsService);
+                    statisticsService,
+                    settingsService);
 
             await mainViewModel.InitializeAsync();
 

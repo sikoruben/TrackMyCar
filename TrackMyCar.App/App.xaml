@@ -6,29 +6,342 @@
 
     <Application.Resources>
 
-        <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}">
-            <views:DashboardView />
-        </DataTemplate>
+        <ResourceDictionary>
 
-        <DataTemplate DataType="{x:Type viewModels:CarsViewModel}">
-            <views:CarsView />
-        </DataTemplate>
+            <!-- Default theme.
+                 ThemeService replaces this dictionary at runtime. -->
+            <ResourceDictionary.MergedDictionaries>
 
-        <DataTemplate DataType="{x:Type viewModels:FuelViewModel}">
-            <views:FuelView />
-        </DataTemplate>
+                <ResourceDictionary Source="Resources/Themes/LightTheme.xaml" />
 
-        <DataTemplate DataType="{x:Type viewModels:ServicesViewModel}">
-            <views:ServicesView />
-        </DataTemplate>
+            </ResourceDictionary.MergedDictionaries>
 
-        <DataTemplate DataType="{x:Type viewModels:StatisticsViewModel}">
-            <views:StatisticsView />
-        </DataTemplate>
+            <!-- ViewModel to View mappings -->
 
-        <DataTemplate DataType="{x:Type viewModels:SettingsViewModel}">
-            <views:SettingsView />
-        </DataTemplate>
+            <DataTemplate DataType="{x:Type viewModels:DashboardViewModel}">
+                <views:DashboardView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewModels:CarsViewModel}">
+                <views:CarsView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewModels:FuelViewModel}">
+                <views:FuelView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewModels:ServicesViewModel}">
+                <views:ServicesView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewModels:StatisticsViewModel}">
+                <views:StatisticsView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewModels:SettingsViewModel}">
+                <views:SettingsView />
+            </DataTemplate>
+
+            <!-- Global TextBox theme -->
+
+            <Style TargetType="TextBox">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource ControlBackgroundBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource InputBorderBrush}" />
+
+                <Setter Property="CaretBrush"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="SelectionBrush"
+                        Value="{DynamicResource AccentBrush}" />
+
+                <Setter Property="SelectionTextBrush"
+                        Value="{DynamicResource AccentTextBrush}" />
+
+            </Style>
+
+            <!-- Global ComboBox theme -->
+
+            <Style TargetType="ComboBox">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource ControlBackgroundBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource InputBorderBrush}" />
+
+            </Style>
+
+            <Style TargetType="ComboBoxItem">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource ControlBackgroundBrush}" />
+
+                <Setter Property="Padding"
+                        Value="8,5" />
+
+                <Style.Triggers>
+
+                    <Trigger Property="IsHighlighted"
+                             Value="True">
+
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource AccentTextBrush}" />
+
+                        <Setter Property="Background"
+                                Value="{DynamicResource AccentBrush}" />
+
+                    </Trigger>
+
+                    <Trigger Property="IsSelected"
+                             Value="True">
+
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource AccentTextBrush}" />
+
+                        <Setter Property="Background"
+                                Value="{DynamicResource AccentBrush}" />
+
+                    </Trigger>
+
+                </Style.Triggers>
+
+            </Style>
+
+            <!-- Global DatePicker theme -->
+
+            <Style TargetType="DatePicker">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource ControlBackgroundBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource InputBorderBrush}" />
+
+            </Style>
+
+            <Style TargetType="Calendar">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource SurfaceBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource BorderBrush}" />
+
+            </Style>
+
+            <Style TargetType="CalendarItem">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource SurfaceBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource BorderBrush}" />
+
+            </Style>
+
+            <!-- Global DataGrid theme -->
+
+            <Style TargetType="DataGrid">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource SurfaceBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource BorderBrush}" />
+
+                <Setter Property="HorizontalGridLinesBrush"
+                        Value="{DynamicResource GridLineBrush}" />
+
+                <Setter Property="VerticalGridLinesBrush"
+                        Value="{DynamicResource GridLineBrush}" />
+
+                <Setter Property="RowBackground"
+                        Value="{DynamicResource SurfaceBrush}" />
+
+                <Setter Property="AlternatingRowBackground"
+                        Value="{DynamicResource SurfaceSecondaryBrush}" />
+
+                <Setter Property="SelectionMode"
+                        Value="Single" />
+
+                <Setter Property="SelectionUnit"
+                        Value="FullRow" />
+
+                <Setter Property="HeadersVisibility"
+                        Value="Column" />
+
+                <Setter Property="GridLinesVisibility"
+                        Value="Horizontal" />
+
+            </Style>
+
+            <Style TargetType="DataGridColumnHeader">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource SurfaceSecondaryBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource BorderBrush}" />
+
+                <Setter Property="BorderThickness"
+                        Value="0,0,1,1" />
+
+                <Setter Property="Padding"
+                        Value="8,0" />
+
+                <Setter Property="HorizontalContentAlignment"
+                        Value="Left" />
+
+                <Setter Property="VerticalContentAlignment"
+                        Value="Center" />
+
+            </Style>
+
+            <Style TargetType="DataGridRow">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource SurfaceBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource GridLineBrush}" />
+
+                <Style.Triggers>
+
+                    <Trigger Property="IsMouseOver"
+                             Value="True">
+
+                        <Setter Property="Background"
+                                Value="{DynamicResource SurfaceSecondaryBrush}" />
+
+                    </Trigger>
+
+                    <Trigger Property="IsSelected"
+                             Value="True">
+
+                        <Setter Property="Foreground"
+                                Value="{DynamicResource AccentTextBrush}" />
+
+                        <Setter Property="Background"
+                                Value="{DynamicResource AccentBrush}" />
+
+                    </Trigger>
+
+                </Style.Triggers>
+
+            </Style>
+
+            <Style TargetType="DataGridCell">
+
+                <Setter Property="Foreground"
+                        Value="{Binding Foreground,
+                                        RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+
+                <Setter Property="Background"
+                        Value="Transparent" />
+
+                <Setter Property="BorderThickness"
+                        Value="0" />
+
+                <Setter Property="Padding"
+                        Value="6,0" />
+
+                <Setter Property="VerticalContentAlignment"
+                        Value="Center" />
+
+                <Setter Property="FocusVisualStyle"
+                        Value="{x:Null}" />
+
+            </Style>
+
+            <!-- Global CheckBox theme -->
+
+            <Style TargetType="CheckBox">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="VerticalContentAlignment"
+                        Value="Center" />
+
+            </Style>
+
+            <!-- Global ProgressBar theme -->
+
+            <Style TargetType="ProgressBar">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource AccentBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource ChartBackgroundBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource BorderBrush}" />
+
+            </Style>
+
+            <!-- Global ScrollViewer and separator colors -->
+
+            <Style TargetType="Separator">
+
+                <Setter Property="Background"
+                        Value="{DynamicResource BorderBrush}" />
+
+            </Style>
+
+            <!-- Default tooltip colors -->
+
+            <Style TargetType="ToolTip">
+
+                <Setter Property="Foreground"
+                        Value="{DynamicResource PrimaryTextBrush}" />
+
+                <Setter Property="Background"
+                        Value="{DynamicResource SurfaceSecondaryBrush}" />
+
+                <Setter Property="BorderBrush"
+                        Value="{DynamicResource BorderBrush}" />
+
+                <Setter Property="BorderThickness"
+                        Value="1" />
+
+                <Setter Property="Padding"
+                        Value="8,5" />
+
+            </Style>
+
+        </ResourceDictionary>
 
     </Application.Resources>
 

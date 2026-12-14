@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Main surfaces -->
+    <SolidColorBrush x:Key="AppBackgroundBrush"
+                     Color="#0F172A" />
+
+    <SolidColorBrush x:Key="SurfaceBrush"
+                     Color="#1E293B" />
+
+    <SolidColorBrush x:Key="SurfaceSecondaryBrush"
+                     Color="#334155" />
+
+    <SolidColorBrush x:Key="SidebarBrush"
+                     Color="#020617" />
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="PrimaryTextBrush"
+                     Color="#F8FAFC" />
+
+    <SolidColorBrush x:Key="SecondaryTextBrush"
+                     Color="#CBD5E1" />
+
+    <SolidColorBrush x:Key="SidebarTextBrush"
+                     Color="#FFFFFF" />
+
+    <!-- Borders and controls -->
+    <SolidColorBrush x:Key="BorderBrush"
+                     Color="#475569" />
+
+    <SolidColorBrush x:Key="InputBorderBrush"
+                     Color="#64748B" />
+
+    <SolidColorBrush x:Key="ControlBackgroundBrush"
+                     Color="#334155" />
+
+    <SolidColorBrush x:Key="NavigationButtonBrush"
+                     Color="#334155" />
+
+    <SolidColorBrush x:Key="NavigationButtonTextBrush"
+                     Color="#F8FAFC" />
+
+    <!-- Accent colors -->
+    <SolidColorBrush x:Key="AccentBrush"
+                     Color="#3B82F6" />
+
+    <SolidColorBrush x:Key="AccentTextBrush"
+                     Color="#FFFFFF" />
+
+    <SolidColorBrush x:Key="SecondaryButtonBrush"
+                     Color="#475569" />
+
+    <SolidColorBrush x:Key="SecondaryButtonTextBrush"
+                     Color="#F8FAFC" />
+
+    <SolidColorBrush x:Key="DangerBrush"
+                     Color="#EF4444" />
+
+    <SolidColorBrush x:Key="SuccessBrush"
+                     Color="#22C55E" />
+
+    <!-- Messages -->
+    <SolidColorBrush x:Key="ErrorBackgroundBrush"
+                     Color="#450A0A" />
+
+    <SolidColorBrush x:Key="ErrorTextBrush"
+                     Color="#FCA5A5" />
+
+    <SolidColorBrush x:Key="SuccessBackgroundBrush"
+                     Color="#052E16" />
+
+    <SolidColorBrush x:Key="SuccessTextBrush"
+                     Color="#86EFAC" />
+
+    <SolidColorBrush x:Key="InformationBackgroundBrush"
+                     Color="#172554" />
+
+    <SolidColorBrush x:Key="InformationTextBrush"
+                     Color="#93C5FD" />
+
+    <!-- Tables and charts -->
+    <SolidColorBrush x:Key="GridLineBrush"
+                     Color="#475569" />
+
+    <SolidColorBrush x:Key="ChartBackgroundBrush"
+                     Color="#475569" />
+
+</ResourceDictionary>

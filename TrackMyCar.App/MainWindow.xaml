@@ -1,85 +1,170 @@
-﻿<Window
-    x:Class="TrackMyCar.App.MainWindow"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:views="clr-namespace:TrackMyCar.App.Views"
-    Title="{Binding ApplicationTitle}"
-    Width="1100"
-    Height="700"
-    MinWidth="900"
-    MinHeight="600"
-    WindowStartupLocation="CenterScreen">
+﻿<Window x:Class="TrackMyCar.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding ApplicationTitle}"
+        Height="700"
+        Width="1100"
+        MinHeight="600"
+        MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}">
 
-    <Grid>
+    <Window.Resources>
+
+        <Style x:Key="NavigationButtonStyle"
+               TargetType="Button">
+
+            <Setter Property="Height"
+                    Value="48" />
+
+            <Setter Property="Margin"
+                    Value="12,0,12,8" />
+
+            <Setter Property="Padding"
+                    Value="16,0" />
+
+            <Setter Property="FontSize"
+                    Value="15" />
+
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Left" />
+
+            <Setter Property="Foreground"
+                    Value="{DynamicResource NavigationButtonTextBrush}" />
+
+            <Setter Property="Background"
+                    Value="{DynamicResource NavigationButtonBrush}" />
+
+            <Setter Property="BorderBrush"
+                    Value="{DynamicResource InputBorderBrush}" />
+
+            <Setter Property="BorderThickness"
+                    Value="1" />
+
+            <Setter Property="Cursor"
+                    Value="Hand" />
+
+            <Setter Property="FocusVisualStyle"
+                    Value="{x:Null}" />
+
+            <Setter Property="Template">
+
+                <Setter.Value>
+
+                    <ControlTemplate TargetType="Button">
+
+                        <Border x:Name="ButtonBorder"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+
+                            <ContentPresenter VerticalAlignment="Center"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+
+                            <Trigger Property="IsMouseOver"
+                                     Value="True">
+
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="{DynamicResource SurfaceSecondaryBrush}" />
+
+                            </Trigger>
+
+                            <Trigger Property="IsKeyboardFocused"
+                                     Value="True">
+
+                                <Setter TargetName="ButtonBorder"
+                                        Property="BorderBrush"
+                                        Value="{DynamicResource AccentBrush}" />
+
+                                <Setter TargetName="ButtonBorder"
+                                        Property="BorderThickness"
+                                        Value="2" />
+
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled"
+                                     Value="False">
+
+                                <Setter Property="Opacity"
+                                        Value="0.55" />
+
+                            </Trigger>
+
+                        </ControlTemplate.Triggers>
+
+                    </ControlTemplate>
+
+                </Setter.Value>
+
+            </Setter>
+
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!--  Sidebar  -->
-        <Border Grid.Column="0" Background="#1E293B">
-            <StackPanel>
-                <TextBlock
-                    Margin="24,28,24,32"
-                    FontSize="24"
-                    FontWeight="Bold"
-                    Foreground="White"
-                    Text="TrackMyCar" />
+        <!-- Sidebar -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource SidebarBrush}">
 
-                <Button
-                    Height="48"
-                    Margin="12,0,12,8"
-                    Padding="16,0"
-                    HorizontalContentAlignment="Left"
-                    Command="{Binding ShowDashboardCommand}"
-                    Content="Dashboard"
-                    FontSize="15" />
+            <DockPanel LastChildFill="True">
 
-                <Button
-                    Height="48"
-                    Margin="12,0,12,8"
-                    Padding="16,0"
-                    HorizontalContentAlignment="Left"
-                    Command="{Binding ShowCarsCommand}"
-                    Content="Cars"
-                    FontSize="15" />
+                <TextBlock DockPanel.Dock="Top"
+                           Text="TrackMyCar"
+                           Foreground="{DynamicResource SidebarTextBrush}"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Margin="24,28,24,32" />
 
-                <Button Content="Fuel"
-                    Command="{Binding ShowFuelCommand}"
-                    Height="48"
-                    Margin="12,0,12,8"
-                    HorizontalContentAlignment="Left"
-                    Padding="16,0"
-                    FontSize="15"/>
+                <StackPanel>
 
-                <Button Content="Services"
-                    Command="{Binding ShowServicesCommand}"
-                    Height="48"
-                    Margin="12,0,12,8"
-                    HorizontalContentAlignment="Left"
-                    Padding="16,0"
-                    FontSize="15"/>
+                    <Button Content="Dashboard"
+                            Command="{Binding ShowDashboardCommand}"
+                            Style="{StaticResource NavigationButtonStyle}" />
 
-                <Button Content="Statistics"
-                    Command="{Binding ShowStatisticsCommand}"
-                    Height="48"
-                    Margin="12,0,12,8"
-                    HorizontalContentAlignment="Left"
-                    Padding="16,0"
-                    FontSize="15"/>
+                    <Button Content="Cars"
+                            Command="{Binding ShowCarsCommand}"
+                            Style="{StaticResource NavigationButtonStyle}" />
 
-                <Button Content="Settings"
-                    Command="{Binding ShowSettingsCommand}"
-                    Height="48"
-                    Margin="12,0,12,8"
-                    HorizontalContentAlignment="Left"
-                    Padding="16,0"
-                    FontSize="15"/>
-                    
-            </StackPanel>
+                    <Button Content="Fuel"
+                            Command="{Binding ShowFuelCommand}"
+                            Style="{StaticResource NavigationButtonStyle}" />
+
+                    <Button Content="Services"
+                            Command="{Binding ShowServicesCommand}"
+                            Style="{StaticResource NavigationButtonStyle}" />
+
+                    <Button Content="Statistics"
+                            Command="{Binding ShowStatisticsCommand}"
+                            Style="{StaticResource NavigationButtonStyle}" />
+
+                    <Button Content="Settings"
+                            Command="{Binding ShowSettingsCommand}"
+                            Style="{StaticResource NavigationButtonStyle}" />
+
+                </StackPanel>
+
+            </DockPanel>
+
         </Border>
 
-        <!--  Main content  -->
-        <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}" />
+        <!-- Dynamic page content -->
+        <ContentControl Grid.Column="1"
+                        Content="{Binding CurrentViewModel}"
+                        Background="{DynamicResource AppBackgroundBrush}" />
+
     </Grid>
+
 </Window>

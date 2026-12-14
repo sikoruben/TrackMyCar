@@ -1,4 +1,4 @@
-<UserControl x:Class="TrackMyCar.App.Views.StatisticsView"
+﻿<UserControl x:Class="TrackMyCar.App.Views.StatisticsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
@@ -7,9 +7,9 @@
         <Style x:Key="StatisticsCardStyle"
                TargetType="Border">
             <Setter Property="Background"
-                    Value="White" />
+                    Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#E2E8F0" />
+                    Value="{DynamicResource BorderBrush}" />
             <Setter Property="BorderThickness"
                     Value="1" />
             <Setter Property="CornerRadius"
@@ -25,7 +25,7 @@
             <Setter Property="FontSize"
                     Value="13" />
             <Setter Property="Foreground"
-                    Value="#64748B" />
+                    Value="{DynamicResource SecondaryTextBrush}" />
         </Style>
 
         <Style x:Key="StatisticsValueStyle"
@@ -37,7 +37,7 @@
             <Setter Property="FontWeight"
                     Value="Bold" />
             <Setter Property="Foreground"
-                    Value="#0F172A" />
+                    Value="{DynamicResource PrimaryTextBrush}" />
         </Style>
 
         <Style x:Key="StatisticsButtonStyle"
@@ -51,11 +51,11 @@
             <Setter Property="FontWeight"
                     Value="SemiBold" />
             <Setter Property="Foreground"
-                    Value="White" />
+                    Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="Background"
-                    Value="#2563EB" />
+                    Value="{DynamicResource AccentBrush}" />
             <Setter Property="BorderBrush"
-                    Value="#2563EB" />
+                    Value="{DynamicResource AccentBrush}" />
             <Setter Property="Cursor"
                     Value="Hand" />
         </Style>
@@ -64,7 +64,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-        <Grid Background="#F4F6F8">
+        <Grid Background="{DynamicResource AppBackgroundBrush}">
 
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -88,12 +88,12 @@
                     <TextBlock Text="Statistics"
                                FontSize="32"
                                FontWeight="Bold"
-                               Foreground="#0F172A" />
+                               Foreground="{DynamicResource PrimaryTextBrush}" />
 
                     <TextBlock Text="Monthly vehicle expense and fuel statistics."
                                Margin="0,6,0,0"
                                FontSize="16"
-                               Foreground="#64748B" />
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
 
                 </StackPanel>
 
@@ -131,10 +131,10 @@
             <Border Grid.Row="1"
                     Margin="32,0,32,14"
                     Padding="12"
-                    Background="#DBEAFE"
+                    Background="{DynamicResource InformationBackgroundBrush}"
                     CornerRadius="6">
 
-                <TextBlock Foreground="#1D4ED8"
+                <TextBlock Foreground="{DynamicResource InformationTextBrush}"
                            FontSize="14">
 
                     <Run Text="Showing statistics for: " />
@@ -304,7 +304,7 @@
                                                  Mode=OneWay,
                                                  StringFormat={}{0:N2}}"
                                    Margin="0,4,0,0"
-                                   Foreground="#64748B"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                    FontSize="13" />
 
                     </StackPanel>
@@ -317,8 +317,8 @@
             <Border Grid.Row="4"
                     Margin="32,0,32,32"
                     Padding="20"
-                    Background="White"
-                    BorderBrush="#E2E8F0"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
 
@@ -335,12 +335,12 @@
                         <TextBlock Text="Monthly expenses"
                                    FontSize="20"
                                    FontWeight="SemiBold"
-                                   Foreground="#0F172A" />
+                                   Foreground="{DynamicResource PrimaryTextBrush}" />
 
                         <TextBlock Text="Monthly costs grouped from fuel and service entries."
                                    Margin="0,4,0,0"
                                    FontSize="13"
-                                   Foreground="#64748B" />
+                                   Foreground="{DynamicResource SecondaryTextBrush}" />
 
                     </StackPanel>
 
@@ -376,7 +376,7 @@
                                         <TextBlock Text="{Binding MonthLabel,
                                                                   Mode=OneWay}"
                                                    VerticalAlignment="Center"
-                                                   Foreground="#334155"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
                                                    FontSize="13" />
 
                                         <ProgressBar Grid.Column="1"
@@ -387,8 +387,8 @@
                                                                        Mode=OneWay}"
                                                      Value="{Binding TotalCost,
                                                                      Mode=OneWay}"
-                                                     Foreground="#2563EB"
-                                                     Background="#E2E8F0" />
+                                                     Foreground="{DynamicResource AccentBrush}"
+                                                     Background="{DynamicResource BorderBrush}" />
 
                                         <TextBlock Grid.Column="2"
                                                    Text="{Binding TotalCost,
@@ -397,7 +397,7 @@
                                                    HorizontalAlignment="Right"
                                                    VerticalAlignment="Center"
                                                    FontWeight="SemiBold"
-                                                   Foreground="#0F172A" />
+                                                   Foreground="{DynamicResource PrimaryTextBrush}" />
 
                                     </Grid>
 
@@ -418,8 +418,8 @@
                               CanUserDeleteRows="False"
                               HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal"
-                              HorizontalGridLinesBrush="#E2E8F0"
-                              BorderBrush="#E2E8F0"
+                              HorizontalGridLinesBrush="{DynamicResource BorderBrush}"
+                              BorderBrush="{DynamicResource BorderBrush}"
                               BorderThickness="1"
                               RowHeight="40"
                               ColumnHeaderHeight="40">
@@ -478,7 +478,7 @@
                             Margin="0,0,0,10"
                             Padding="10"
                             VerticalAlignment="Top"
-                            Background="#FEE2E2"
+                            Background="{DynamicResource ErrorBackgroundBrush}"
                             CornerRadius="4">
 
                         <Border.Style>
@@ -508,7 +508,7 @@
                         <TextBlock Text="{Binding ErrorMessage,
                                                  Mode=OneWay}"
                                    TextWrapping="Wrap"
-                                   Foreground="#B91C1C" />
+                                   Foreground="{DynamicResource ErrorTextBrush}" />
 
                     </Border>
 
