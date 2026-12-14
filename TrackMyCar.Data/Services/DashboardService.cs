@@ -8,17 +8,23 @@ namespace TrackMyCar.Data.Services;
 public class DashboardService : IDashboardService
 {
     private readonly DbContextOptions<TrackMyCarDbContext> _options;
+    private readonly ISettingsService _settingsService;
 
     public DashboardService(
-        DbContextOptions<TrackMyCarDbContext> options)
+        DbContextOptions<TrackMyCarDbContext> options,
+        ISettingsService settingsService)
     {
         _options = options;
+        _settingsService = settingsService;
     }
 
     public async Task<DashboardSummary> GetSummaryAsync()
     {
         await using var context =
             new TrackMyCarDbContext(_options);
+
+        AppSettings settings =
+            await _settingsService.LoadAsync();
 
         List<Car> cars = await context.Cars
             .AsNoTracking()
@@ -58,7 +64,8 @@ public class DashboardService : IDashboardService
             UpcomingServiceCount =
                 CalculateUpcomingServiceCount(
                     cars,
-                    serviceEntries)
+                    serviceEntries,
+                    settings.UpcomingServiceThresholdKm)
         };
 
         IEnumerable<RecentActivityItem> fuelActivities =
@@ -109,35 +116,40 @@ public class DashboardService : IDashboardService
 
     private static int CalculateUpcomingServiceCount(
         IReadOnlyCollection<Car> cars,
-        IReadOnlyCollection<ServiceEntry> serviceEntries)
+        IReadOnlyCollection<ServiceEntry> serviceEntries,
+        int thresholdKm)
     {
-        const int upcomingDistanceThreshold = 1000;
+        int validThreshold = Math.Max(0, thresholdKm);
 
-        return serviceEntries
+        var latestScheduledServices = serviceEntries
             .Where(entry => entry.NextServiceMileage.HasValue)
             .GroupBy(entry => entry.CarId)
             .Select(group => group
                 .OrderByDescending(entry => entry.Date)
                 .ThenByDescending(entry => entry.Mileage)
                 .First())
-            .Count(entry =>
+            .ToDictionary(entry => entry.CarId);
+
+        return cars.Count(car =>
+        {
+            if (!latestScheduledServices.TryGetValue(
+                    car.Id,
+                    out ServiceEntry? service))
             {
-                Car? car = cars.FirstOrDefault(
-                    item => item.Id == entry.CarId);
+                return false;
+            }
 
-                if (car is null ||
-                    !entry.NextServiceMileage.HasValue)
-                {
-                    return false;
-                }
+            if (!service.NextServiceMileage.HasValue)
+            {
+                return false;
+            }
 
-                int remainingDistance =
-                    entry.NextServiceMileage.Value -
-                    car.CurrentMileage;
+            int remainingDistance =
+                service.NextServiceMileage.Value -
+                car.CurrentMileage;
 
-                return remainingDistance <=
-                           upcomingDistanceThreshold;
-            });
+            return remainingDistance <= validThreshold;
+        });
     }
 
     private static string GetVehicleName(

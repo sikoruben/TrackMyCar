@@ -38,8 +38,7 @@ public partial class App : Application
 
             var databaseOptions =
                 new DbContextOptionsBuilder<TrackMyCarDbContext>()
-                    .UseSqlite(
-                        $"Data Source={databasePath}")
+                    .UseSqlite($"Data Source={databasePath}")
                     .Options;
 
             await using (
@@ -48,6 +47,9 @@ public partial class App : Application
             {
                 await context.Database.EnsureCreatedAsync();
             }
+
+            ISettingsService settingsService =
+                new SettingsService(settingsPath);
 
             ICarService carService =
                 new CarService(databaseOptions);
@@ -59,13 +61,12 @@ public partial class App : Application
                 new ServiceEntryService(databaseOptions);
 
             IDashboardService dashboardService =
-                new DashboardService(databaseOptions);
+                new DashboardService(
+                    databaseOptions,
+                    settingsService);
 
             IStatisticsService statisticsService =
                 new StatisticsService(databaseOptions);
-
-            ISettingsService settingsService =
-                new SettingsService(settingsPath);
 
             var mainViewModel =
                 new MainViewModel(
