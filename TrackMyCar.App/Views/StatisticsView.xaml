@@ -122,6 +122,17 @@
                             Style="{StaticResource StatisticsButtonStyle}"
                             Background="#475569"
                             BorderBrush="#475569" />
+<Button Content="Export CSV"
+        Command="{Binding ExportCsvCommand}"
+        Height="36"
+        Margin="8,0,0,0"
+        Padding="16,0"
+        FontSize="13"
+        FontWeight="SemiBold"
+        Foreground="White"
+        Background="{DynamicResource GreenBrush}"
+        BorderThickness="0"
+        Cursor="Hand" />
 
                 </StackPanel>
 
@@ -521,3 +532,4 @@
     </ScrollViewer>
 
 </UserControl>
+
