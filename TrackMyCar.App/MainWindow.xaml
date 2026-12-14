@@ -2,10 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{Binding ApplicationTitle}"
-        Height="700"
-        Width="1100"
-        MinHeight="600"
-        MinWidth="900"
+        Width="1250"
+        Height="800"
+        MinWidth="950"
+        MinHeight="650"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBackgroundBrush}">
 
@@ -14,53 +14,36 @@
         <Style x:Key="NavigationButtonStyle"
                TargetType="Button">
 
-            <Setter Property="Height"
-                    Value="48" />
-
-            <Setter Property="Margin"
-                    Value="12,0,12,8" />
-
-            <Setter Property="Padding"
-                    Value="16,0" />
-
-            <Setter Property="FontSize"
-                    Value="15" />
-
-            <Setter Property="HorizontalContentAlignment"
-                    Value="Left" />
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Margin" Value="12,0,12,8"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
 
             <Setter Property="Foreground"
-                    Value="{DynamicResource NavigationButtonTextBrush}" />
+                    Value="{DynamicResource NavigationButtonTextBrush}"/>
 
             <Setter Property="Background"
-                    Value="{DynamicResource NavigationButtonBrush}" />
+                    Value="{DynamicResource NavigationButtonBrush}"/>
 
-            <Setter Property="BorderBrush"
-                    Value="{DynamicResource InputBorderBrush}" />
-
-            <Setter Property="BorderThickness"
-                    Value="1" />
-
-            <Setter Property="Cursor"
-                    Value="Hand" />
-
-            <Setter Property="FocusVisualStyle"
-                    Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Stretch"/>
 
             <Setter Property="Template">
-
                 <Setter.Value>
 
                     <ControlTemplate TargetType="Button">
 
                         <Border x:Name="ButtonBorder"
-                                Padding="{TemplateBinding Padding}"
                                 Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}">
+                                CornerRadius="8">
 
-                            <ContentPresenter VerticalAlignment="Center"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Center"/>
 
                         </Border>
 
@@ -71,7 +54,10 @@
 
                                 <Setter TargetName="ButtonBorder"
                                         Property="Background"
-                                        Value="{DynamicResource SurfaceSecondaryBrush}" />
+                                        Value="{DynamicResource AccentBrush}"/>
+
+                                <Setter Property="Foreground"
+                                        Value="White"/>
 
                             </Trigger>
 
@@ -79,20 +65,11 @@
                                      Value="True">
 
                                 <Setter TargetName="ButtonBorder"
-                                        Property="BorderBrush"
-                                        Value="{DynamicResource AccentBrush}" />
+                                        Property="Background"
+                                        Value="{DynamicResource AccentBrush}"/>
 
-                                <Setter TargetName="ButtonBorder"
-                                        Property="BorderThickness"
-                                        Value="2" />
-
-                            </Trigger>
-
-                            <Trigger Property="IsEnabled"
-                                     Value="False">
-
-                                <Setter Property="Opacity"
-                                        Value="0.55" />
+                                <Setter Property="Foreground"
+                                        Value="White"/>
 
                             </Trigger>
 
@@ -101,18 +78,17 @@
                     </ControlTemplate>
 
                 </Setter.Value>
-
             </Setter>
 
         </Style>
 
     </Window.Resources>
 
-    <Grid Background="{DynamicResource AppBackgroundBrush}">
+    <Grid>
 
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
@@ -121,49 +97,178 @@
 
             <DockPanel LastChildFill="True">
 
-                <TextBlock DockPanel.Dock="Top"
-                           Text="TrackMyCar"
-                           Foreground="{DynamicResource SidebarTextBrush}"
-                           FontSize="24"
-                           FontWeight="Bold"
-                           Margin="24,28,24,32" />
+                <!-- Brand -->
+                <StackPanel DockPanel.Dock="Top"
+                            Margin="24,28,24,30">
 
-                <StackPanel>
+                    <TextBlock Text="TrackMyCar"
+                               FontSize="25"
+                               FontWeight="Bold"
+                               Foreground="White"/>
 
-                    <Button Content="Dashboard"
-                            Command="{Binding ShowDashboardCommand}"
-                            Style="{StaticResource NavigationButtonStyle}" />
+                    <Border Height="4"
+                            Width="58"
+                            CornerRadius="2"
+                            HorizontalAlignment="Left"
+                            Margin="0,12,0,0"
+                            Background="{DynamicResource AccentBrush}"/>
 
-                    <Button Content="Cars"
-                            Command="{Binding ShowCarsCommand}"
-                            Style="{StaticResource NavigationButtonStyle}" />
-
-                    <Button Content="Fuel"
-                            Command="{Binding ShowFuelCommand}"
-                            Style="{StaticResource NavigationButtonStyle}" />
-
-                    <Button Content="Services"
-                            Command="{Binding ShowServicesCommand}"
-                            Style="{StaticResource NavigationButtonStyle}" />
-
-                    <Button Content="Statistics"
-                            Command="{Binding ShowStatisticsCommand}"
-                            Style="{StaticResource NavigationButtonStyle}" />
-
-                    <Button Content="Settings"
-                            Command="{Binding ShowSettingsCommand}"
-                            Style="{StaticResource NavigationButtonStyle}" />
+                    <TextBlock Text="YOUR VEHICLE COMPANION"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource SidebarTextBrush}"
+                               Opacity="0.65"
+                               Margin="0,14,0,0"/>
 
                 </StackPanel>
+
+                <!-- Footer -->
+                <StackPanel DockPanel.Dock="Bottom"
+                            Margin="24,0,24,24">
+
+                    <Border Height="1"
+                            Background="{DynamicResource AccentBrush}"
+                            Opacity="0.4"
+                            Margin="0,0,0,14"/>
+
+                    <TextBlock Text="TrackMyCar"
+                               Foreground="White"
+                               FontSize="12"
+                               FontWeight="SemiBold"/>
+
+                    <TextBlock Text="Vehicle management"
+                               Foreground="{DynamicResource SidebarTextBrush}"
+                               Opacity="0.55"
+                               FontSize="11"
+                               Margin="0,4,0,0"/>
+
+                </StackPanel>
+
+                <!-- Navigation -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+                    <StackPanel>
+
+                        <Button Command="{Binding ShowDashboardCommand}"
+                                Style="{StaticResource NavigationButtonStyle}">
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <Border Width="5"
+                                        Height="23"
+                                        CornerRadius="3"
+                                        Background="{DynamicResource PurpleBrush}"
+                                        Margin="0,0,14,0"/>
+
+                                <TextBlock Text="Dashboard"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                        </Button>
+
+                        <Button Command="{Binding ShowCarsCommand}"
+                                Style="{StaticResource NavigationButtonStyle}">
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <Border Width="5"
+                                        Height="23"
+                                        CornerRadius="3"
+                                        Background="{DynamicResource GreenBrush}"
+                                        Margin="0,0,14,0"/>
+
+                                <TextBlock Text="Cars"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                        </Button>
+
+                        <Button Command="{Binding ShowFuelCommand}"
+                                Style="{StaticResource NavigationButtonStyle}">
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <Border Width="5"
+                                        Height="23"
+                                        CornerRadius="3"
+                                        Background="{DynamicResource BlueBrush}"
+                                        Margin="0,0,14,0"/>
+
+                                <TextBlock Text="Fuel"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                        </Button>
+
+                        <Button Command="{Binding ShowServicesCommand}"
+                                Style="{StaticResource NavigationButtonStyle}">
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <Border Width="5"
+                                        Height="23"
+                                        CornerRadius="3"
+                                        Background="{DynamicResource OrangeBrush}"
+                                        Margin="0,0,14,0"/>
+
+                                <TextBlock Text="Services"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                        </Button>
+
+                        <Button Command="{Binding ShowStatisticsCommand}"
+                                Style="{StaticResource NavigationButtonStyle}">
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <Border Width="5"
+                                        Height="23"
+                                        CornerRadius="3"
+                                        Background="{DynamicResource CyanBrush}"
+                                        Margin="0,0,14,0"/>
+
+                                <TextBlock Text="Statistics"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                        </Button>
+
+                        <Button Command="{Binding ShowSettingsCommand}"
+                                Style="{StaticResource NavigationButtonStyle}">
+
+                            <StackPanel Orientation="Horizontal">
+
+                                <Border Width="5"
+                                        Height="23"
+                                        CornerRadius="3"
+                                        Background="{DynamicResource PinkBrush}"
+                                        Margin="0,0,14,0"/>
+
+                                <TextBlock Text="Settings"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+
+                        </Button>
+
+                    </StackPanel>
+
+                </ScrollViewer>
 
             </DockPanel>
 
         </Border>
 
-        <!-- Dynamic page content -->
+        <!-- Main content -->
         <ContentControl Grid.Column="1"
                         Content="{Binding CurrentViewModel}"
-                        Background="{DynamicResource AppBackgroundBrush}" />
+                        Background="{DynamicResource AppBackgroundBrush}"/>
 
     </Grid>
 
