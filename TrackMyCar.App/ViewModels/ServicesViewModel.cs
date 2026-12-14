@@ -10,6 +10,8 @@ namespace TrackMyCar.App.ViewModels;
 public partial class ServicesViewModel : ObservableObject
 {
     private readonly IServiceEntryService _serviceEntryService;
+    private readonly ISettingsService _settingsService;
+    private readonly IConfirmationService _confirmationService;
 
     public ObservableCollection<Car> Cars { get; } = [];
 
@@ -55,15 +57,19 @@ public partial class ServicesViewModel : ObservableObject
         IsEditing ? "Save changes" : "Add service entry";
 
     public ServicesViewModel(
-        IServiceEntryService serviceEntryService)
+        IServiceEntryService serviceEntryService,
+        ISettingsService settingsService,
+        IConfirmationService confirmationService)
     {
         _serviceEntryService = serviceEntryService;
+        _settingsService = settingsService;
+        _confirmationService = confirmationService;
     }
 
     public async Task InitializeAsync(
         IEnumerable<Car> availableCars)
     {
-        int? previouslySelectedCarId = SelectedCar?.Id;
+        int? previousCarId = SelectedCar?.Id;
 
         Cars.Clear();
 
@@ -81,7 +87,7 @@ public partial class ServicesViewModel : ObservableObject
 
         SelectedCar =
             Cars.FirstOrDefault(
-                car => car.Id == previouslySelectedCarId)
+                car => car.Id == previousCarId)
             ?? Cars[0];
 
         await LoadServiceEntriesAsync();
@@ -89,7 +95,7 @@ public partial class ServicesViewModel : ObservableObject
 
     async partial void OnSelectedCarChanged(Car? value)
     {
-        ClearForm(clearSelectedCar: false);
+        ClearForm();
 
         if (value is null)
         {
@@ -125,6 +131,7 @@ public partial class ServicesViewModel : ObservableObject
             ?? string.Empty;
 
         ClearMessages();
+
         IsEditing = true;
     }
 
@@ -136,23 +143,30 @@ public partial class ServicesViewModel : ObservableObject
 
     public async Task LoadServiceEntriesAsync()
     {
-        ServiceEntries.Clear();
-
         if (SelectedCar is null)
         {
+            ServiceEntries.Clear();
             return;
         }
+
+        int carId = SelectedCar.Id;
 
         IsBusy = true;
         ClearMessages();
 
         try
         {
-            IReadOnlyList<ServiceEntry> storedEntries =
-                await _serviceEntryService.GetByCarIdAsync(
-                    SelectedCar.Id);
+            IReadOnlyList<ServiceEntry> entries =
+                await _serviceEntryService.GetByCarIdAsync(carId);
 
-            foreach (ServiceEntry entry in storedEntries)
+            if (SelectedCar?.Id != carId)
+            {
+                return;
+            }
+
+            ServiceEntries.Clear();
+
+            foreach (ServiceEntry entry in entries)
             {
                 ServiceEntries.Add(entry);
             }
@@ -190,7 +204,7 @@ public partial class ServicesViewModel : ObservableObject
                 out DateTime parsedDate,
                 out int parsedMileage,
                 out decimal parsedCost,
-                out int? parsedNextServiceMileage))
+                out int? parsedNextMileage))
         {
             return;
         }
@@ -199,33 +213,43 @@ public partial class ServicesViewModel : ObservableObject
 
         try
         {
-            if (IsEditing &&
-                SelectedServiceEntry is not null)
+            if (IsEditing && SelectedServiceEntry is not null)
             {
-                await UpdateExistingEntryAsync(
-                    parsedDate,
-                    parsedMileage,
-                    parsedCost,
-                    parsedNextServiceMileage);
+                await _serviceEntryService.UpdateAsync(
+                    new ServiceEntry
+                    {
+                        Id = SelectedServiceEntry.Id,
+                        CarId = SelectedCar.Id,
+                        Date = parsedDate,
+                        Mileage = parsedMileage,
+                        Description = Description.Trim(),
+                        Cost = parsedCost,
+                        NextServiceMileage = parsedNextMileage
+                    });
 
                 await LoadServiceEntriesAsync();
 
-                ClearForm(clearSelectedCar: false);
+                ClearForm();
 
                 StatusMessage =
                     "Service entry updated successfully.";
             }
             else
             {
-                await AddNewEntryAsync(
-                    parsedDate,
-                    parsedMileage,
-                    parsedCost,
-                    parsedNextServiceMileage);
+                await _serviceEntryService.AddAsync(
+                    new ServiceEntry
+                    {
+                        CarId = SelectedCar.Id,
+                        Date = parsedDate,
+                        Mileage = parsedMileage,
+                        Description = Description.Trim(),
+                        Cost = parsedCost,
+                        NextServiceMileage = parsedNextMileage
+                    });
 
                 await LoadServiceEntriesAsync();
 
-                ClearForm(clearSelectedCar: false);
+                ClearForm();
 
                 StatusMessage =
                     "Service entry added successfully.";
@@ -245,12 +269,10 @@ public partial class ServicesViewModel : ObservableObject
     [RelayCommand]
     private void CreateNewServiceEntry()
     {
-        if (IsBusy)
+        if (!IsBusy)
         {
-            return;
+            ClearForm();
         }
-
-        ClearForm(clearSelectedCar: false);
     }
 
     [RelayCommand]
@@ -271,17 +293,33 @@ public partial class ServicesViewModel : ObservableObject
             return;
         }
 
-        int entryId = SelectedServiceEntry.Id;
+        ServiceEntry entryToDelete = SelectedServiceEntry;
 
         IsBusy = true;
 
         try
         {
-            await _serviceEntryService.DeleteAsync(entryId);
+            AppSettings settings =
+                await _settingsService.LoadAsync();
+
+            if (settings.ConfirmBeforeDelete)
+            {
+                bool confirmed =
+                    await _confirmationService.ConfirmDeleteAsync(
+                        $"service entry '{entryToDelete.Description}'");
+
+                if (!confirmed)
+                {
+                    StatusMessage = "Deletion cancelled.";
+                    return;
+                }
+            }
+
+            await _serviceEntryService.DeleteAsync(entryToDelete.Id);
 
             await LoadServiceEntriesAsync();
 
-            ClearForm(clearSelectedCar: false);
+            ClearForm();
 
             StatusMessage =
                 "Service entry deleted successfully.";
@@ -297,66 +335,16 @@ public partial class ServicesViewModel : ObservableObject
         }
     }
 
-    private async Task AddNewEntryAsync(
-        DateTime parsedDate,
-        int parsedMileage,
-        decimal parsedCost,
-        int? parsedNextServiceMileage)
-    {
-        if (SelectedCar is null)
-        {
-            return;
-        }
-
-        var serviceEntry = new ServiceEntry
-        {
-            CarId = SelectedCar.Id,
-            Date = parsedDate,
-            Mileage = parsedMileage,
-            Description = Description.Trim(),
-            Cost = parsedCost,
-            NextServiceMileage = parsedNextServiceMileage
-        };
-
-        await _serviceEntryService.AddAsync(serviceEntry);
-    }
-
-    private async Task UpdateExistingEntryAsync(
-        DateTime parsedDate,
-        int parsedMileage,
-        decimal parsedCost,
-        int? parsedNextServiceMileage)
-    {
-        if (SelectedCar is null ||
-            SelectedServiceEntry is null)
-        {
-            return;
-        }
-
-        var updatedEntry = new ServiceEntry
-        {
-            Id = SelectedServiceEntry.Id,
-            CarId = SelectedCar.Id,
-            Date = parsedDate,
-            Mileage = parsedMileage,
-            Description = Description.Trim(),
-            Cost = parsedCost,
-            NextServiceMileage = parsedNextServiceMileage
-        };
-
-        await _serviceEntryService.UpdateAsync(updatedEntry);
-    }
-
     private bool TryValidateForm(
         out DateTime parsedDate,
         out int parsedMileage,
         out decimal parsedCost,
-        out int? parsedNextServiceMileage)
+        out int? parsedNextMileage)
     {
         parsedDate = DateTime.Today;
         parsedMileage = 0;
         parsedCost = 0;
-        parsedNextServiceMileage = null;
+        parsedNextMileage = null;
 
         if (!ServiceDate.HasValue)
         {
@@ -378,27 +366,18 @@ public partial class ServicesViewModel : ObservableObject
                 Mileage,
                 NumberStyles.Integer,
                 CultureInfo.InvariantCulture,
-                out parsedMileage))
+                out parsedMileage) ||
+            parsedMileage < 0)
         {
             ErrorMessage =
-                "Mileage must be a whole number.";
-
-            return false;
-        }
-
-        if (parsedMileage < 0)
-        {
-            ErrorMessage =
-                "Mileage cannot be negative.";
+                "Mileage must be a non-negative whole number.";
 
             return false;
         }
 
         if (string.IsNullOrWhiteSpace(Description))
         {
-            ErrorMessage =
-                "Description is required.";
-
+            ErrorMessage = "Description is required.";
             return false;
         }
 
@@ -410,18 +389,15 @@ public partial class ServicesViewModel : ObservableObject
             return false;
         }
 
-        if (!TryParseDecimal(Cost, out parsedCost))
+        if (!decimal.TryParse(
+                Cost.Trim().Replace(',', '.'),
+                NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out parsedCost) ||
+            parsedCost < 0)
         {
             ErrorMessage =
-                "Cost must be a valid number.";
-
-            return false;
-        }
-
-        if (parsedCost < 0)
-        {
-            ErrorMessage =
-                "Cost cannot be negative.";
+                "Cost must be a non-negative number.";
 
             return false;
         }
@@ -443,33 +419,18 @@ public partial class ServicesViewModel : ObservableObject
             if (nextMileage <= parsedMileage)
             {
                 ErrorMessage =
-                    "Next service mileage must be greater than the current mileage.";
+                    "Next service mileage must be greater than current mileage.";
 
                 return false;
             }
 
-            parsedNextServiceMileage = nextMileage;
+            parsedNextMileage = nextMileage;
         }
 
         return true;
     }
 
-    private static bool TryParseDecimal(
-        string value,
-        out decimal result)
-    {
-        string normalizedValue =
-            value.Trim().Replace(',', '.');
-
-        return decimal.TryParse(
-            normalizedValue,
-            NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture,
-            out result);
-    }
-
-    private void ClearForm(
-        bool clearSelectedCar)
+    private void ClearForm()
     {
         SelectedServiceEntry = null;
         ServiceDate = DateTime.Today;
@@ -478,12 +439,8 @@ public partial class ServicesViewModel : ObservableObject
         Cost = string.Empty;
         NextServiceMileage = string.Empty;
 
-        if (clearSelectedCar)
-        {
-            SelectedCar = null;
-        }
-
         ClearMessages();
+
         IsEditing = false;
     }
 

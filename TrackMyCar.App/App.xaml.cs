@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using System.Windows;
 using Microsoft.EntityFrameworkCore;
+using TrackMyCar.App.Services;
 using TrackMyCar.App.ViewModels;
 using TrackMyCar.Core.Interfaces;
 using TrackMyCar.Data.Context;
@@ -23,8 +24,7 @@ public partial class App : Application
                         Environment.SpecialFolder.LocalApplicationData),
                     "TrackMyCar");
 
-            Directory.CreateDirectory(
-                applicationDataDirectory);
+            Directory.CreateDirectory(applicationDataDirectory);
 
             string databasePath =
                 Path.Combine(
@@ -51,6 +51,9 @@ public partial class App : Application
             ISettingsService settingsService =
                 new SettingsService(settingsPath);
 
+            IConfirmationService confirmationService =
+                new ConfirmationService();
+
             ICarService carService =
                 new CarService(databaseOptions);
 
@@ -75,7 +78,8 @@ public partial class App : Application
                     serviceEntryService,
                     dashboardService,
                     statisticsService,
-                    settingsService);
+                    settingsService,
+                    confirmationService);
 
             await mainViewModel.InitializeAsync();
 
@@ -90,8 +94,7 @@ public partial class App : Application
         {
             MessageBox.Show(
                 $"The application could not start." +
-                $"{Environment.NewLine}" +
-                $"{Environment.NewLine}" +
+                $"{Environment.NewLine}{Environment.NewLine}" +
                 $"{exception.Message}",
                 "TrackMyCar startup error",
                 MessageBoxButton.OK,

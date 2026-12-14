@@ -9,6 +9,8 @@ namespace TrackMyCar.App.ViewModels;
 public partial class CarsViewModel : ObservableObject
 {
     private readonly ICarService _carService;
+    private readonly ISettingsService _settingsService;
+    private readonly IConfirmationService _confirmationService;
 
     public ObservableCollection<Car> Cars { get; } = [];
 
@@ -48,13 +50,23 @@ public partial class CarsViewModel : ObservableObject
     public string SaveButtonText =>
         IsEditing ? "Save changes" : "Add vehicle";
 
-    public CarsViewModel(ICarService carService)
+    public CarsViewModel(
+        ICarService carService,
+        ISettingsService settingsService,
+        IConfirmationService confirmationService)
     {
         _carService = carService;
+        _settingsService = settingsService;
+        _confirmationService = confirmationService;
     }
 
     public async Task LoadAsync()
     {
+        if (IsBusy)
+        {
+            return;
+        }
+
         IsBusy = true;
         ClearMessages();
 
@@ -123,6 +135,7 @@ public partial class CarsViewModel : ObservableObject
 
         string normalizedBrand = Brand.Trim();
         string normalizedModel = Model.Trim();
+
         string normalizedLicensePlate =
             LicensePlate.Trim().ToUpperInvariant();
 
@@ -133,12 +146,12 @@ public partial class CarsViewModel : ObservableObject
             int? excludedCarId =
                 IsEditing ? SelectedCar?.Id : null;
 
-            bool licensePlateExists =
+            bool exists =
                 await _carService.LicensePlateExistsAsync(
                     normalizedLicensePlate,
                     excludedCarId);
 
-            if (licensePlateExists)
+            if (exists)
             {
                 ErrorMessage =
                     "A vehicle with this license plate already exists.";
@@ -156,7 +169,9 @@ public partial class CarsViewModel : ObservableObject
                     parsedCurrentMileage);
 
                 ClearForm();
-                StatusMessage = "Vehicle updated successfully.";
+
+                StatusMessage =
+                    "Vehicle updated successfully.";
             }
             else
             {
@@ -168,7 +183,9 @@ public partial class CarsViewModel : ObservableObject
                     parsedCurrentMileage);
 
                 ClearForm();
-                StatusMessage = "Vehicle added successfully.";
+
+                StatusMessage =
+                    "Vehicle added successfully.";
             }
         }
         catch (Exception exception)
@@ -185,12 +202,10 @@ public partial class CarsViewModel : ObservableObject
     [RelayCommand]
     private void CreateNewCar()
     {
-        if (IsBusy)
+        if (!IsBusy)
         {
-            return;
+            ClearForm();
         }
-
-        ClearForm();
     }
 
     [RelayCommand]
@@ -205,24 +220,41 @@ public partial class CarsViewModel : ObservableObject
 
         if (SelectedCar is null)
         {
-            ErrorMessage = "Select a vehicle before deleting.";
+            ErrorMessage =
+                "Select a vehicle before deleting.";
+
             return;
         }
 
         Car carToDelete = SelectedCar;
-        string deletedVehicleName = carToDelete.DisplayName;
 
         IsBusy = true;
 
         try
         {
+            AppSettings settings =
+                await _settingsService.LoadAsync();
+
+            if (settings.ConfirmBeforeDelete)
+            {
+                bool confirmed =
+                    await _confirmationService.ConfirmDeleteAsync(
+                        $"vehicle '{carToDelete.DisplayName}'");
+
+                if (!confirmed)
+                {
+                    StatusMessage = "Deletion cancelled.";
+                    return;
+                }
+            }
+
             await _carService.DeleteAsync(carToDelete.Id);
 
             Cars.Remove(carToDelete);
             ClearForm();
 
             StatusMessage =
-                $"{deletedVehicleName} was deleted successfully.";
+                $"{carToDelete.DisplayName} was deleted successfully.";
         }
         catch (Exception exception)
         {
@@ -318,6 +350,23 @@ public partial class CarsViewModel : ObservableObject
             return false;
         }
 
+        if (Brand.Trim().Length > 100 ||
+            Model.Trim().Length > 100)
+        {
+            ErrorMessage =
+                "Brand and model cannot exceed 100 characters.";
+
+            return false;
+        }
+
+        if (LicensePlate.Trim().Length > 20)
+        {
+            ErrorMessage =
+                "License plate cannot exceed 20 characters.";
+
+            return false;
+        }
+
         if (!int.TryParse(
                 ProductionYear,
                 out parsedProductionYear))
@@ -328,13 +377,13 @@ public partial class CarsViewModel : ObservableObject
             return false;
         }
 
-        int maximumProductionYear = DateTime.Now.Year + 1;
+        int maximumYear = DateTime.Now.Year + 1;
 
         if (parsedProductionYear < 1886 ||
-            parsedProductionYear > maximumProductionYear)
+            parsedProductionYear > maximumYear)
         {
             ErrorMessage =
-                $"Production year must be between 1886 and {maximumProductionYear}.";
+                $"Production year must be between 1886 and {maximumYear}.";
 
             return false;
         }
@@ -371,6 +420,7 @@ public partial class CarsViewModel : ObservableObject
         CurrentMileage = string.Empty;
 
         ClearMessages();
+
         IsEditing = false;
     }
 

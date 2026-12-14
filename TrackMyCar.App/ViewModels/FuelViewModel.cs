@@ -10,6 +10,8 @@ namespace TrackMyCar.App.ViewModels;
 public partial class FuelViewModel : ObservableObject
 {
     private readonly IFuelEntryService _fuelEntryService;
+    private readonly ISettingsService _settingsService;
+    private readonly IConfirmationService _confirmationService;
 
     public ObservableCollection<Car> Cars { get; } = [];
 
@@ -52,14 +54,20 @@ public partial class FuelViewModel : ObservableObject
         IsEditing ? "Save changes" : "Add fuel entry";
 
     public FuelViewModel(
-        IFuelEntryService fuelEntryService)
+        IFuelEntryService fuelEntryService,
+        ISettingsService settingsService,
+        IConfirmationService confirmationService)
     {
         _fuelEntryService = fuelEntryService;
+        _settingsService = settingsService;
+        _confirmationService = confirmationService;
     }
 
     public async Task InitializeAsync(
         IEnumerable<Car> availableCars)
     {
+        int? previousCarId = SelectedCar?.Id;
+
         Cars.Clear();
 
         foreach (Car car in availableCars)
@@ -67,21 +75,24 @@ public partial class FuelViewModel : ObservableObject
             Cars.Add(car);
         }
 
-        if (Cars.Count > 0)
+        if (Cars.Count == 0)
         {
-            SelectedCar = Cars[0];
+            SelectedCar = null;
+            FuelEntries.Clear();
+            return;
         }
-    }
 
-    partial void OnIsEditingChanged(bool value)
-    {
-        OnPropertyChanged(nameof(FormTitle));
-        OnPropertyChanged(nameof(SaveButtonText));
+        SelectedCar =
+            Cars.FirstOrDefault(
+                car => car.Id == previousCarId)
+            ?? Cars[0];
+
+        await LoadFuelEntriesAsync();
     }
 
     async partial void OnSelectedCarChanged(Car? value)
     {
-        ClearForm(clearSelectedCar: false);
+        ClearForm();
 
         if (value is null)
         {
@@ -92,8 +103,7 @@ public partial class FuelViewModel : ObservableObject
         await LoadFuelEntriesAsync();
     }
 
-    partial void OnSelectedFuelEntryChanged(
-        FuelEntry? value)
+    partial void OnSelectedFuelEntryChanged(FuelEntry? value)
     {
         if (value is null)
         {
@@ -101,6 +111,7 @@ public partial class FuelViewModel : ObservableObject
         }
 
         EntryDate = value.Date;
+
         Mileage = value.Mileage.ToString(
             CultureInfo.InvariantCulture);
 
@@ -112,30 +123,43 @@ public partial class FuelViewModel : ObservableObject
             "0.00",
             CultureInfo.InvariantCulture);
 
-        ErrorMessage = string.Empty;
-        StatusMessage = string.Empty;
+        ClearMessages();
+
         IsEditing = true;
+    }
+
+    partial void OnIsEditingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(FormTitle));
+        OnPropertyChanged(nameof(SaveButtonText));
     }
 
     public async Task LoadFuelEntriesAsync()
     {
-        FuelEntries.Clear();
-
         if (SelectedCar is null)
         {
+            FuelEntries.Clear();
             return;
         }
+
+        int carId = SelectedCar.Id;
 
         IsBusy = true;
         ClearMessages();
 
         try
         {
-            IReadOnlyList<FuelEntry> storedEntries =
-                await _fuelEntryService.GetByCarIdAsync(
-                    SelectedCar.Id);
+            IReadOnlyList<FuelEntry> entries =
+                await _fuelEntryService.GetByCarIdAsync(carId);
 
-            foreach (FuelEntry entry in storedEntries)
+            if (SelectedCar?.Id != carId)
+            {
+                return;
+            }
+
+            FuelEntries.Clear();
+
+            foreach (FuelEntry entry in entries)
             {
                 FuelEntries.Add(entry);
             }
@@ -173,7 +197,7 @@ public partial class FuelViewModel : ObservableObject
                 out DateTime parsedDate,
                 out int parsedMileage,
                 out double parsedLiters,
-                out decimal parsedTotalPrice))
+                out decimal parsedPrice))
         {
             return;
         }
@@ -182,33 +206,41 @@ public partial class FuelViewModel : ObservableObject
 
         try
         {
-            if (IsEditing &&
-                SelectedFuelEntry is not null)
+            if (IsEditing && SelectedFuelEntry is not null)
             {
-                await UpdateExistingEntryAsync(
-                    parsedDate,
-                    parsedMileage,
-                    parsedLiters,
-                    parsedTotalPrice);
+                await _fuelEntryService.UpdateAsync(
+                    new FuelEntry
+                    {
+                        Id = SelectedFuelEntry.Id,
+                        CarId = SelectedCar.Id,
+                        Date = parsedDate,
+                        Mileage = parsedMileage,
+                        Liters = parsedLiters,
+                        TotalPrice = parsedPrice
+                    });
 
                 await LoadFuelEntriesAsync();
 
-                ClearForm(clearSelectedCar: false);
+                ClearForm();
 
                 StatusMessage =
                     "Fuel entry updated successfully.";
             }
             else
             {
-                await AddNewEntryAsync(
-                    parsedDate,
-                    parsedMileage,
-                    parsedLiters,
-                    parsedTotalPrice);
+                await _fuelEntryService.AddAsync(
+                    new FuelEntry
+                    {
+                        CarId = SelectedCar.Id,
+                        Date = parsedDate,
+                        Mileage = parsedMileage,
+                        Liters = parsedLiters,
+                        TotalPrice = parsedPrice
+                    });
 
                 await LoadFuelEntriesAsync();
 
-                ClearForm(clearSelectedCar: false);
+                ClearForm();
 
                 StatusMessage =
                     "Fuel entry added successfully.";
@@ -228,12 +260,10 @@ public partial class FuelViewModel : ObservableObject
     [RelayCommand]
     private void CreateNewFuelEntry()
     {
-        if (IsBusy)
+        if (!IsBusy)
         {
-            return;
+            ClearForm();
         }
-
-        ClearForm(clearSelectedCar: false);
     }
 
     [RelayCommand]
@@ -254,17 +284,33 @@ public partial class FuelViewModel : ObservableObject
             return;
         }
 
-        int entryId = SelectedFuelEntry.Id;
+        FuelEntry entryToDelete = SelectedFuelEntry;
 
         IsBusy = true;
 
         try
         {
-            await _fuelEntryService.DeleteAsync(entryId);
+            AppSettings settings =
+                await _settingsService.LoadAsync();
+
+            if (settings.ConfirmBeforeDelete)
+            {
+                bool confirmed =
+                    await _confirmationService.ConfirmDeleteAsync(
+                        $"fuel entry from {entryToDelete.Date:yyyy-MM-dd}");
+
+                if (!confirmed)
+                {
+                    StatusMessage = "Deletion cancelled.";
+                    return;
+                }
+            }
+
+            await _fuelEntryService.DeleteAsync(entryToDelete.Id);
 
             await LoadFuelEntriesAsync();
 
-            ClearForm(clearSelectedCar: false);
+            ClearForm();
 
             StatusMessage =
                 "Fuel entry deleted successfully.";
@@ -280,64 +326,16 @@ public partial class FuelViewModel : ObservableObject
         }
     }
 
-    private async Task AddNewEntryAsync(
-        DateTime parsedDate,
-        int parsedMileage,
-        double parsedLiters,
-        decimal parsedTotalPrice)
-    {
-        if (SelectedCar is null)
-        {
-            return;
-        }
-
-        var fuelEntry = new FuelEntry
-        {
-            CarId = SelectedCar.Id,
-            Date = parsedDate,
-            Mileage = parsedMileage,
-            Liters = parsedLiters,
-            TotalPrice = parsedTotalPrice
-        };
-
-        await _fuelEntryService.AddAsync(fuelEntry);
-    }
-
-    private async Task UpdateExistingEntryAsync(
-        DateTime parsedDate,
-        int parsedMileage,
-        double parsedLiters,
-        decimal parsedTotalPrice)
-    {
-        if (SelectedCar is null ||
-            SelectedFuelEntry is null)
-        {
-            return;
-        }
-
-        var updatedEntry = new FuelEntry
-        {
-            Id = SelectedFuelEntry.Id,
-            CarId = SelectedCar.Id,
-            Date = parsedDate,
-            Mileage = parsedMileage,
-            Liters = parsedLiters,
-            TotalPrice = parsedTotalPrice
-        };
-
-        await _fuelEntryService.UpdateAsync(updatedEntry);
-    }
-
     private bool TryValidateForm(
         out DateTime parsedDate,
         out int parsedMileage,
         out double parsedLiters,
-        out decimal parsedTotalPrice)
+        out decimal parsedPrice)
     {
         parsedDate = DateTime.Today;
         parsedMileage = 0;
         parsedLiters = 0;
-        parsedTotalPrice = 0;
+        parsedPrice = 0;
 
         if (!EntryDate.HasValue)
         {
@@ -359,31 +357,22 @@ public partial class FuelViewModel : ObservableObject
                 Mileage,
                 NumberStyles.Integer,
                 CultureInfo.InvariantCulture,
-                out parsedMileage))
+                out parsedMileage) ||
+            parsedMileage < 0)
         {
             ErrorMessage =
-                "Mileage must be a whole number.";
+                "Mileage must be a non-negative whole number.";
 
             return false;
         }
 
-        if (parsedMileage < 0)
-        {
-            ErrorMessage =
-                "Mileage cannot be negative.";
-
-            return false;
-        }
-
-        if (!TryParseDouble(Liters, out parsedLiters))
-        {
-            ErrorMessage =
-                "Liters must be a valid number.";
-
-            return false;
-        }
-
-        if (parsedLiters <= 0)
+        if (!double.TryParse(
+                Liters.Trim().Replace(',', '.'),
+                NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out parsedLiters) ||
+            !double.IsFinite(parsedLiters) ||
+            parsedLiters <= 0)
         {
             ErrorMessage =
                 "Liters must be greater than zero.";
@@ -391,17 +380,12 @@ public partial class FuelViewModel : ObservableObject
             return false;
         }
 
-        if (!TryParseDecimal(
-                TotalPrice,
-                out parsedTotalPrice))
-        {
-            ErrorMessage =
-                "Total price must be a valid number.";
-
-            return false;
-        }
-
-        if (parsedTotalPrice <= 0)
+        if (!decimal.TryParse(
+                TotalPrice.Trim().Replace(',', '.'),
+                NumberStyles.AllowDecimalPoint,
+                CultureInfo.InvariantCulture,
+                out parsedPrice) ||
+            parsedPrice <= 0)
         {
             ErrorMessage =
                 "Total price must be greater than zero.";
@@ -412,36 +396,7 @@ public partial class FuelViewModel : ObservableObject
         return true;
     }
 
-    private static bool TryParseDouble(
-        string value,
-        out double result)
-    {
-        string normalizedValue =
-            value.Trim().Replace(',', '.');
-
-        return double.TryParse(
-            normalizedValue,
-            NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture,
-            out result);
-    }
-
-    private static bool TryParseDecimal(
-        string value,
-        out decimal result)
-    {
-        string normalizedValue =
-            value.Trim().Replace(',', '.');
-
-        return decimal.TryParse(
-            normalizedValue,
-            NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture,
-            out result);
-    }
-
-    private void ClearForm(
-        bool clearSelectedCar)
+    private void ClearForm()
     {
         SelectedFuelEntry = null;
         EntryDate = DateTime.Today;
@@ -449,12 +404,8 @@ public partial class FuelViewModel : ObservableObject
         Liters = string.Empty;
         TotalPrice = string.Empty;
 
-        if (clearSelectedCar)
-        {
-            SelectedCar = null;
-        }
-
         ClearMessages();
+
         IsEditing = false;
     }
 

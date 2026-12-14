@@ -30,19 +30,29 @@ public partial class MainViewModel : ObservableObject
         IServiceEntryService serviceEntryService,
         IDashboardService dashboardService,
         IStatisticsService statisticsService,
-        ISettingsService settingsService)
+        ISettingsService settingsService,
+        IConfirmationService confirmationService)
     {
         DashboardViewModel =
             new DashboardViewModel(dashboardService);
 
         CarsViewModel =
-            new CarsViewModel(carService);
+            new CarsViewModel(
+                carService,
+                settingsService,
+                confirmationService);
 
         FuelViewModel =
-            new FuelViewModel(fuelEntryService);
+            new FuelViewModel(
+                fuelEntryService,
+                settingsService,
+                confirmationService);
 
         ServicesViewModel =
-            new ServicesViewModel(serviceEntryService);
+            new ServicesViewModel(
+                serviceEntryService,
+                settingsService,
+                confirmationService);
 
         StatisticsViewModel =
             new StatisticsViewModel(statisticsService);
